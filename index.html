@@ -420,12 +420,12 @@
   <!-- ================= MODEL ================= -->
   <div class="view" id="v-model">
   <div class="crit-wrap">
-    <div class="crit-label">How do you want to decide?</div>
+    <div class="crit-label">Choose your decision making strategy</div>
     <div class="crit" id="crit" role="group" aria-label="Decision approach">
-      <button type="button" data-c="emv"><b>Risk neutral (EMV)</b><span>Best result on average</span></button>
-      <button type="button" data-c="maximax"><b>Maximax</b><span>Optimist: best possible payoff</span></button>
-      <button type="button" data-c="maximin"><b>Maximin</b><span>Cautious: best worst case</span></button>
-      <button type="button" data-c="regret"><b>Minimax regret</b><span>Least to regret afterwards</span></button>
+      <button type="button" data-c="emv"><b>Risk neutral</b><span></button>
+      <button type="button" data-c="maximax"><b>Maximax</b><span></button>
+      <button type="button" data-c="maximin"><b>Maximin</b><span></button>
+      <button type="button" data-c="regret"><b>Minimax regret</b><span></button>
     </div>
   </div>
 
@@ -434,7 +434,7 @@
     <img class="hero-rod" src="assets/rod.png" alt="">
     <img class="hero-img" src="assets/implant.png" alt="">
     <div class="hero-text">
-      <div class="eyebrow">Recommended first target</div>
+      <div class="eyebrow">Recommended hospital type to target based on your risk strategy:</div>
       <div class="hero-name" id="heroName"></div>
       <div><span class="hero-emv" id="heroEmv"></span> <span class="hero-unit" id="heroUnit"></span></div>
       <div class="adj" id="adj">
