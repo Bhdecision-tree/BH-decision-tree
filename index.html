@@ -461,8 +461,7 @@
 
     <main class="stack">
       <section class="card">
-        <div class="eyebrow">The decision</div>
-        <h2>Four hospital types, two stages of uncertainty</h2>
+        <div class="eyebrow">The Decision Tree</div>
         <div class="tree-scroll"><svg id="tree" role="img" aria-label="Decision tree of hospital types, adoption chances and payoffs"></svg></div>
         <div class="legend">
           <span><i style="background:var(--ink)"></i>Decision</span>
@@ -738,12 +737,12 @@
 
   // ---------- inputs ----------
   var FIELDS = [
-    { k: 'adopt',   label: 'Chance of adoption',             pct: true,  max: 100, box: 'fields1' },
-    { k: 'noadopt', label: 'Chance of no adoption',          pct: true,  max: 100, box: 'fields1' },
-    { k: 'sunk',    label: 'Sales cost lost if no adoption', pct: false, max: 100, box: 'fields1' },
-    { k: 'pp',      label: 'Chance it is profitable',        pct: true,  max: 100, box: 'fields2' },
-    { k: 'pb',      label: 'Chance it breaks even',          pct: true,  max: 100, box: 'fields2' },
-    { k: 'pn',      label: 'Chance it loses money',          pct: true,  max: 100, box: 'fields2' },
+    { k: 'adopt',   label: 'Adoption Likelihood',            pct: true,  max: 100, box: 'fields1' },
+    { k: 'noadopt', label: 'No Adoption Likelihood',         pct: true,  max: 100, box: 'fields1' },
+    { k: 'sunk',    label: 'Cost if no adoption',            pct: false, max: 100, box: 'fields1' },
+    { k: 'pp',      label: 'Profitable Likelihood',          pct: true,  max: 100, box: 'fields2' },
+    { k: 'pb',      label: 'Breaks even Likelihood',         pct: true,  max: 100, box: 'fields2' },
+    { k: 'pn',      label: 'Non-profitable Likelihood',      pct: true,  max: 100, box: 'fields2' },
     { k: 'profit',  label: 'Net profit when profitable',     pct: false, max: 200, box: 'fields2' },
     { k: 'loss',    label: 'Net loss when not profitable',   pct: false, max: 200, box: 'fields2' }
   ];
