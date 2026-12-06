@@ -313,6 +313,9 @@
   .engine { display: block; margin-bottom: 6px; font-weight: 600; color: var(--muted); }
   .engine::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--orange); margin-right: 8px; }
   .engine.ok { color: var(--good); } .engine.ok::before { background: var(--good); }
+
+  /* slimmer recommendation banner on the model page */
+  #v-model .hero { min-height: 0; padding: 22px 28px; }
 </style>
 </head>
 <body>
@@ -430,23 +433,11 @@
   </div>
 
   <section class="hero" id="hero" aria-live="polite">
-    <div class="hero-glow"></div>
-    <img class="hero-rod" src="assets/rod.png" alt="">
-    <img class="hero-img" src="assets/implant.png" alt="">
     <div class="hero-text">
       <div class="eyebrow">Based on your chosen risk strategy, you should target:</div>
       <div class="hero-name" id="heroName"></div>
-      <div><span class="hero-emv" id="heroEmv"></span> <span class="hero-unit" id="heroUnit"></span></div>
-      <div class="adj" id="adj">
-        <div class="adj-label">You are adjusting</div>
-        <div class="adj-row"><b id="adjName"></b><span class="adj-num" id="adjNum"></span><span class="adj-emv" id="adjEmv"></span></div>
-        <div class="adj-gap" id="adjGap"></div>
-      </div>
-      <p class="hero-why" id="heroWhy"></p>
     </div>
   </section>
-
-  <div class="tiles" id="tiles"></div>
 
   <div class="grid">
     <aside class="card">
@@ -827,7 +818,6 @@
   }
   function select(i) { if (typeof pop !== 'undefined' && pop.k && state.sel !== i) closePop(); state.sel = i; renderTabs(); fillInputs(); render(); }
   $('tabs').addEventListener('click', function (e) { var b = e.target.closest('.tab'); if (b) select(+b.dataset.i); });
-  $('tiles').addEventListener('click', function (e) { var b = e.target.closest('.tile'); if (b) select(+b.dataset.i); });
   $('crit').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { state.crit = b.dataset.c; render(); } });
   $('resetBtn').addEventListener('click', function () { closePop(); state.types = clone(DEFAULTS); state.n = 10; state.sel = 3; renderTabs(); fillInputs(); render(); });
 
@@ -840,12 +830,6 @@
   var th0 = null; try { th0 = localStorage.getItem(KEY + '-theme'); } catch (e) {}
   setTheme(th0 || 'light');
   $('themeBtn').addEventListener('click', function () { setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); });
-
-  // ---------- tiles (built once, updated in place so bars can animate) ----------
-  $('tiles').innerHTML = state.types.map(function (t, i) {
-    return '<button class="tile" type="button" data-i="' + i + '"><div class="tile-head"><span class="tile-name">' + esc(t.name) + '</span></div>' +
-      '<div class="tile-cap"></div><div class="tile-emv"></div><div class="tile-sub"></div><div class="mini"><i></i><b></b></div></button>';
-  }).join('');
 
   // ---------- rendering ----------
   var lastWin = null;
@@ -885,7 +869,6 @@
     if (!usesChances) $('critNote').innerHTML = '<b>' + CRIT[state.crit].name + ' ignores the chances.</b> It compares payoffs only, so the three dollar sliders move its number and the percentage sliders do not. Switch to Risk neutral (EMV) to make the chances count.';
     renderHero(res, pick);
     renderCompare(res, rankBy);
-    renderTiles(res, win);
     renderTree(res, win);
     renderRank(res, order);
     renderMath(res, order);
@@ -900,70 +883,7 @@
   }
 
   function renderHero(res, pick) {
-    var key = state.crit, K = CRIT[key], win = pick[0], wt = state.types[win], wc = res[win], v = K.val(wc);
-    var tied = pick.filter(function (i) { return i !== win && Math.abs(K.val(res[i]) - v) < 1e-9; }).map(function (i) { return state.types[i].name; });
-    var tieNote = tied.length ? ' ' + tied.join(' and ') + (tied.length > 1 ? ' tie' : ' ties') + ' on this measure, so the higher EMV decides.' : '';
-    $('heroName').textContent = wt.name + ' hospitals';
-    $('heroUnit').textContent = K.unit;
-    var he = $('heroEmv');
-    he.className = 'hero-emv ' + (key === 'regret' ? '' : cls(v));
-    tween(he, v, function (x) { return show(key, x); });
-    var why, emvTxt = ' Its EMV is ' + money(wc.emv) + '.';
-    if (key === 'emv') {
-      if (wc.emv <= 0) {
-        why = 'No hospital type has a positive expected value with these estimates. ' + wt.name + ' loses the least on average, so revisit pricing, sales cost or adoption assumptions before committing.';
-      } else {
-        var best2 = pick.slice().sort(function (a, b) { return res[b].ev2 - res[a].ev2; })[0];
-        why = 'On average. About ' + pct(wc.pa * 100, 0) + ' of ' + wt.name + ' hospitals are expected to adopt, and each adoption is worth ' + money(wc.ev2, 1) + ' on average.';
-        if (best2 !== win) {
-          var bt = state.types[best2];
-          why += ' ' + bt.name + ' pays more once adopted (' + money(res[best2].ev2, 1) + ') but only ' + pct(res[best2].pa * 100, 0) + ' adopt, which pulls its EMV down to ' + money(res[best2].emv) + '.';
-        }
-        if (pick.length > 1 && pick[1] !== best2) why += ' Next best: ' + state.types[pick[1]].name + ' at ' + money(res[pick[1]].emv) + '.';
-      }
-    } else if (key === 'maximax') {
-      why = 'If everything goes right. ' + wt.name + ' has the highest possible payoff of the four, ' + money(v, 0) + ' from one hospital. This approach ignores how likely that is.' + tieNote + emvTxt;
-    } else if (key === 'maximin') {
-      why = 'If everything goes wrong. The worst outcome for ' + wt.name + ' is ' + money(v, 0) + ', the least bad worst case of the four. This approach ignores how likely that is.' + tieNote + emvTxt;
-    } else {
-      why = 'Looking back afterwards. Whatever happens, choosing ' + wt.name + ' leaves you at most ' + unsigned(v, 0) + ' behind the best hospital type for that outcome, the smallest maximum regret of the four.' + tieNote + emvTxt;
-    }
-    $('heroWhy').textContent = why;
-
-    // the type being edited always gets its own live number, so every slider visibly moves something up here
-    var st = state.types[state.sel], sc = res[state.sel], sv = K.val(sc), an = $('adjNum'), ae = $('adjEmv');
-    $('adjName').textContent = st.name;
-    an.className = 'adj-num ' + (key === 'regret' ? '' : cls(sv));
-    tween(an, sv, function (x) { return show(key, x); });
-    if (key === 'emv') { clearTimeout(ae._done); cancelAnimationFrame(ae._raf); ae.textContent = 'EMV'; ae._v = undefined; }
-    else tween(ae, sc.emv, function (x) { return K.cap.toLowerCase() + ' \u00b7 EMV ' + money(x); });
-    var gap = Math.abs(v - sv), gt;
-    if (state.sel === win) gt = 'This is the current top pick.';
-    else if (gap < 1e-9) gt = 'Level with ' + wt.name + ' on this measure; the higher EMV decides.';
-    else gt = unsigned(gap, key === 'emv' ? 2 : 0) + (key === 'regret' ? ' more regret than ' : ' behind ') + wt.name + ', the top pick.';
-    $('adjGap').textContent = gt;
-  }
-
-  function renderTiles(res, win) {
-    var key = state.crit, K = CRIT[key];
-    var vals = res.map(K.val);
-    var lo = Math.min(0, Math.min.apply(null, vals)), hi = Math.max(0, Math.max.apply(null, vals));
-    var span = (hi - lo) || 1, zero = (0 - lo) / span * 100;
-    Array.prototype.forEach.call($('tiles').children, function (el, i) {
-      var c = res[i], v = vals[i], wd = Math.abs(v) / span * 100;
-      el.className = 'tile' + (i === win ? ' win' : '') + (i === state.sel ? ' sel' : '');
-      el.querySelector('.tile-cap').textContent = K.cap;
-      var e = el.querySelector('.tile-emv');
-      e.className = 'tile-emv ' + (key === 'regret' ? '' : cls(v));
-      tween(e, v, function (x) { return show(key, x); });
-      el.querySelector('.tile-sub').textContent = key === 'emv'
-        ? pct(c.pa * 100, 0) + ' adopt \u00b7 ' + money(c.ev2, 1) + ' if adopted'
-        : 'EMV ' + money(c.emv) + ' \u00b7 ' + pct(c.pa * 100, 0) + ' adopt';
-      var bar = el.querySelector('.mini i');
-      bar.style.left = (v < 0 ? zero - wd : zero) + '%'; bar.style.width = wd + '%';
-      bar.style.backgroundColor = v < 0 ? 'var(--bad)' : (i === win ? 'var(--orange)' : 'var(--blue)');
-      el.querySelector('.mini b').style.left = zero + '%';
-    });
+    $('heroName').textContent = state.types[pick[0]].name + ' hospitals';
   }
 
   function renderCompare(res, rankBy) {
