@@ -189,7 +189,6 @@
   .inp:focus-within { border-color: var(--blue); }
   .inp.ro { border-style: dashed; } .inp.ro input { font-weight: 400; }
   .slide-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
-  .sim-n .slide-row { margin-top: 0; width: 210px; }
   input[type=range] { flex: 1; min-width: 0; width: 100%; margin: 0; accent-color: var(--orange); cursor: pointer; }
   .stp { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink);
     font: 700 16px/1 Arial, sans-serif; cursor: pointer; padding: 0; user-select: none; touch-action: manipulation; transition: background .12s, color .12s, border-color .12s; }
@@ -230,10 +229,6 @@
   .dim { color: var(--muted); }
   .calc { background: var(--field); border-left: 4px solid var(--blue); border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; font-variant-numeric: tabular-nums; overflow-x: auto; white-space: nowrap; }
   .calc b { display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 2px; }
-  .sim-head { display: flex; gap: 12px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; margin-bottom: 8px; }
-  .sim-head h2 { margin-bottom: 0; }
-  .sim-n { display: flex; align-items: center; gap: 10px; font-size: 14px; }
-  .sim-n .inp { width: 80px; } .sim-n { flex-wrap: wrap; }
   .closing { position: relative; overflow: hidden; margin-top: 18px; border-radius: 18px; background-color: var(--hero); color: #fff; padding: 34px 34px 34px 190px; min-height: 170px;
     background-image: linear-gradient(rgba(126,169,218,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(126,169,218,.08) 1px, transparent 1px); background-size: 34px 34px; }
   .closing img { position: absolute; pointer-events: none; }
@@ -497,7 +492,6 @@
 
       <section class="card">
         <div class="eyebrow">Minimax Regret</div>
-        <h2>How far each choice can fall short</h2>
         <div class="tbl-scroll"><table id="regTbl"></table></div>
         <p class="hint">For each outcome, regret = the best payoff any hospital type gets in that outcome − this type's payoff. <b>Minimax regret</b> picks the type whose largest regret is smallest.</p>
       </section>
@@ -509,12 +503,6 @@
         <p class="hint" id="cmpNote"></p>
       </section>
 
-      <section class="card">
-        <div class="eyebrow">The risk check</div>
-        <h2>How the campaign simulation works</h2>
-        <p>EMV is a long-run average. To show the spread around it, the model plays out 5,000 imaginary sales campaigns for each hospital type. In each campaign every hospital approached is decided by chance: first whether it adopts, then, if it does, whether it is profitable, breaks even or loses money. The payoffs are added up to give that campaign's total.</p>
-        <p>The share of campaigns with a total below zero is the chance the campaign loses money. The likely range runs from the 5th to the 95th percentile of the 5,000 totals, so 9 campaigns in 10 land inside it.</p>
-      </section>
     </div>
   </div>
 
@@ -682,30 +670,6 @@
     };
   }
 
-  // seeded random numbers so the simulation gives the same answer for the same inputs
-  function rng(seed) {
-    return function () {
-      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
-      var x = Math.imul(seed ^ seed >>> 15, 1 | seed);
-      x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x;
-      return ((x ^ x >>> 14) >>> 0) / 4294967296;
-    };
-  }
-  var TRIALS = 5000;
-  function simulate(t, c, n, seed) {
-    var r = rng(seed), out = new Float64Array(TRIALS), losses = 0;
-    for (var i = 0; i < TRIALS; i++) {
-      var s = 0;
-      for (var j = 0; j < n; j++) {
-        if (r() >= c.pa) { s -= t.sunk; continue; }
-        var u = r();
-        if (u < c.pp) s += t.profit; else if (u >= c.pp + c.pb) s -= t.loss;
-      }
-      out[i] = s; if (s < -1e-9) losses++;
-    }
-    var sorted = Array.prototype.slice.call(out).sort(function (a, b) { return a - b; });
-    return { all: sorted, pLoss: losses / TRIALS, p5: sorted[Math.floor(TRIALS * 0.05)], p95: sorted[Math.floor(TRIALS * 0.95)] };
-  }
 
   // smooth count-up/down for headline numbers
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
