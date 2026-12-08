@@ -497,16 +497,25 @@
 
       <section class="card">
         <div class="eyebrow">Minimax Regret</div>
+        <h2>How far each choice can fall short</h2>
         <div class="tbl-scroll"><table id="regTbl"></table></div>
         <p class="hint">For each outcome, regret = the best payoff any hospital type gets in that outcome − this type's payoff. <b>Minimax regret</b> picks the type whose largest regret is smallest.</p>
       </section>
 
       <section class="card">
-        <div class="eyebrow">Compare the approaches</div>
-        <h2>Four ways to decide</h2>
+        <div class="eyebrow">The approaches</div>
+        <h2>Same numbers, four ways to decide</h2>
         <div class="tbl-scroll"><table id="cmpTbl"></table></div>
         <p class="hint" id="cmpNote"></p>
       </section>
+
+      <section class="card">
+        <div class="eyebrow">The risk check</div>
+        <h2>How the campaign simulation works</h2>
+        <p>EMV is a long-run average. To show the spread around it, the model plays out 5,000 imaginary sales campaigns for each hospital type. In each campaign every hospital approached is decided by chance: first whether it adopts, then, if it does, whether it is profitable, breaks even or loses money. The payoffs are added up to give that campaign's total.</p>
+        <p>The share of campaigns with a total below zero is the chance the campaign loses money. The likely range runs from the 5th to the 95th percentile of the 5,000 totals, so 9 campaigns in 10 land inside it.</p>
+      </section>
+    </div>
   </div>
 
   <!-- ================= HOW THE TREE WORKS ================= -->
