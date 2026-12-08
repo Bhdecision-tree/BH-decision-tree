@@ -482,7 +482,7 @@
     </div>
     <div class="stack">
       <section class="card">
-        <div class="eyebrow">Step 1 and step 2</div>
+        <div class="eyebrow">Risk Neutral</div>
         <h2>Expected monetary value (EMV)</h2>
         <div class="formula">Stage 2 value if adopted = (chance profitable × profit) + (chance break-even × $0) − (chance of loss × loss)</div>
         <div class="formula">EMV = (chance of adoption × Stage 2 value) − (chance of no adoption × sales cost lost)</div>
@@ -490,14 +490,13 @@
       </section>
 
       <section class="card">
-        <div class="eyebrow">The payoff table</div>
-        <h2>The four ways one hospital approach can end</h2>
+        <div class="eyebrow">Maximax and Maximin</div>
         <div class="tbl-scroll"><table id="payTbl"></table></div>
         <p class="hint"><b>Maximax</b> picks the hospital type with the highest best case. <b>Maximin</b> picks the one with the least bad worst case. Neither uses the chances, except that an outcome with a 0% chance is left out.</p>
       </section>
 
       <section class="card">
-        <div class="eyebrow">The regret table</div>
+        <div class="eyebrow">Minimax Regret</div>
         <h2>How far each choice can fall short</h2>
         <div class="tbl-scroll"><table id="regTbl"></table></div>
         <p class="hint">For each outcome, regret = the best payoff any hospital type gets in that outcome − this type's payoff. <b>Minimax regret</b> picks the type whose largest regret is smallest.</p>
